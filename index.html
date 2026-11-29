@@ -1365,7 +1365,7 @@
             const lastDay = new Date(year, month + 1, 0);
             const startStr = formatLocalDate(firstDay), endStr = formatLocalDate(lastDay);
 
-            const { data, error } = await db.from('store_sales').select('*').gte('sale_date', startStr).lte('sale_date', endStr);
+            const { data, error } = await db.from('store_daily_sales').select('*').gte('sale_date', startStr).lte('sale_date', endStr);
             if (error) { showError('Failed to load store sales: ' + error.message); return; }
             storeSalesData = data || [];
 
@@ -1427,10 +1427,10 @@
             try {
                 let existing = storeSalesData.find(s => s.sale_date === dateStr);
                 if (existing) {
-                    const { error } = await db.from('store_sales').update({ amount: salesVal, transactions: txVal, notes: notesVal }).eq('id', existing.id); if (error) throw error;
+                    const { error } = await db.from('store_daily_sales').update({ amount: salesVal, transactions: txVal, notes: notesVal }).eq('id', existing.id); if (error) throw error;
                     existing.amount = salesVal; existing.transactions = txVal; existing.notes = notesVal;
                 } else if (salesVal > 0 || txVal > 0 || notesVal) {
-                    const { data: inserted, error } = await db.from('store_sales').insert([{ sale_date: dateStr, amount: salesVal, transactions: txVal, notes: notesVal }]).select();
+                    const { data: inserted, error } = await db.from('store_daily_sales').insert([{ sale_date: dateStr, amount: salesVal, transactions: txVal, notes: notesVal }]).select();
                     if (error) throw error;
                     if (inserted && inserted[0]) storeSalesData.push(inserted[0]);
                 }
