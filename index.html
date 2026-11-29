@@ -1380,16 +1380,16 @@
                 const isToday = (dateStr === todayStr), isWeekend = d.getDay() === 0 || d.getDay() === 6;
                 let rowClass = ''; if (isToday) rowClass = 'today-row'; else if (isWeekend) rowClass = 'weekend-row';
 
-                const entry = storeSalesData.find(s => s.sale_date === dateStr) || { amount: 0, transactions: 0, notes: '' };
-                totalRevenue += entry.amount || 0;
+                const entry = storeSalesData.find(s => s.sale_date === dateStr) || { total_sales: 0, transactions: 0, notes: '' };
+               totalRevenue += entry.total_sales || 0;
                 totalTransactions += entry.transactions || 0;
 
                 rowsHtml += `<tr class="${rowClass}">
                     <td style="text-align:left; font-weight:bold;">${displayDate}</td>
                     <td>${dayName}</td>
-                    <td><div class="grid-input-wrapper"><input type="text" class="grid-input store-sales-input" data-date="${dateStr}" value="${entry.amount > 0 ? formatCurrency(entry.amount) : ''}" placeholder="0.00"><span class="cell-status hidden"></span></div></td>
+                    <td><div class="grid-input-wrapper"><input type="text" class="grid-input store-sales-input" data-date="${dateStr}" value="${entry.total_sales > 0 ? formatCurrency(entry.total_sales) : ''}" placeholder="0.00"><span class="cell-status hidden"></span></div></td>
                     <td><div class="grid-input-wrapper"><input type="text" class="grid-input store-tx-input" data-date="${dateStr}" value="${entry.transactions > 0 ? entry.transactions.toLocaleString() : ''}" placeholder="0"><span class="cell-status hidden"></span></div></td>
-                    <td style="font-weight:700; color:var(--parkson-green);" class="avg-cell">RM ${formatCurrency(entry.transactions > 0 ? entry.amount / entry.transactions : 0)}</td>
+                    <td style="font-weight:700; color:var(--parkson-green);"class="avg-cell">RM ${formatCurrency(entry.transactions > 0 ? entry.total_sales / entry.transactions : 0)}</td>
                     <td><input type="text" class="grid-input store-notes-input" data-date="${dateStr}" value="${escapeHtml(entry.notes)}" placeholder="Notes..."></td>
                 </tr>`;
             }
