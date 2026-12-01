@@ -1150,8 +1150,12 @@
             const brandTotals = {}; brands.forEach(b => brandTotals[b] = 0); let grandTotal = 0;
             dates.forEach(d => {
                 const dateStr = formatLocalDate(d), dayName = d.toLocaleDateString('en-US', { weekday: 'short' }), displayDate = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-                const isToday = (dateStr === todayStr), isWeekend = d.getDay() === 0 || d.getDay() === 6;
-                let rowClass = ''; if (isToday) rowClass = 'today-row'; else if (isWeekend) rowClass = 'weekend-row';
+               const yesterday = new Date(getTodayMidnight());
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = formatLocalDate(yesterday);
+
+                const isYesterday = (dateStr === yesterdayStr), isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                let rowClass = ''; if (isYesterday) rowClass = 'today-row'; else if (isWeekend) rowClass = 'weekend-row';
                 let rowTotal = 0, posRef = '-';
                 bodyHtml += `<tr class="${rowClass}"><td>${displayDate}</td><td>${dayName}</td>`;
                 brands.forEach(b => {
@@ -1377,9 +1381,12 @@
                 const dateStr = formatLocalDate(d);
                 const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
                 const displayDate = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-                const isToday = (dateStr === todayStr), isWeekend = d.getDay() === 0 || d.getDay() === 6;
-                let rowClass = ''; if (isToday) rowClass = 'today-row'; else if (isWeekend) rowClass = 'weekend-row';
+              const yesterday = new Date(getTodayMidnight());
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = formatLocalDate(yesterday);
 
+                const isYesterday = (dateStr === yesterdayStr), isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                let rowClass = ''; if (isYesterday) rowClass = 'today-row'; else if (isWeekend) rowClass = 'weekend-row';
                 const entry = storeSalesData.find(s => s.sale_date === dateStr) || { total_sales: 0, transactions: 0, notes: '' };
                 totalRevenue += entry.total_sales || 0;
                 totalTransactions += entry.transactions || 0;
