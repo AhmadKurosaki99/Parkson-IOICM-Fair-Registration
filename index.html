@@ -534,7 +534,6 @@
                                     <button id="addBrandBtn">+ Add</button>
                                 </div>
                                 <div class="sales-actions">
-                                    <button id="printBtn" class="btn-action btn-print" title="Print this report">🖨️ Print PDF</button>
                                     <button id="exportBtn" class="btn-action btn-export">⬇ Export</button>
                                     <div class="grand-total-card">
                                         <span>Grand Total</span>
@@ -1294,7 +1293,6 @@
             catch (err) { showError('Failed to delete brand: ' + (err.message || 'unknown error')); console.error(err); }
         });
 
-        document.getElementById('printBtn').addEventListener('click', () => { if (!currentSalesEvent) { showError('Please select an event first.'); return; } window.print(); });
 
         document.getElementById('exportBtn').addEventListener('click', () => {
             if (!currentSalesEvent) { showError('Please select an event first.'); return; }
