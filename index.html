@@ -940,14 +940,46 @@
         function updateDataHealthStat() {
             const box = document.getElementById('healthBox'), titleEl = document.getElementById('healthTitle'), subEl = document.getElementById('healthSubtitle');
             box.className = 'stat-box stat-health-ok';
-            const today = getTodayMidnight(), todayStr = formatLocalDate(today);
-            const activeEvents = savedEvents.filter(e => { const start = parseLocalDate(e.start_date), endInc = parseLocalDate(e.end_date); endInc.setDate(endInc.getDate() - 1); return today >= start && today <= endInc; });
-            if (activeEvents.length === 0) { box.classList.add('stat-next-none'); titleEl.textContent = 'No Active Fairs'; subEl.textContent = 'Nothing running today'; return; }
+            
+            // Look at YESTERDAY instead of today
+            const yesterday = new Date(getTodayMidnight());
+            yesterday.setDate(yesterday.getDate() - 1);
+            const targetDateStr = formatLocalDate(yesterday);
+
+            // Find events that were active yesterday
+            const activeEvents = savedEvents.filter(e => { 
+                const start = parseLocalDate(e.start_date), endInc = parseLocalDate(e.end_date); 
+                endInc.setDate(endInc.getDate() - 1); 
+                return yesterday >= start && yesterday <= endInc; 
+            });
+
+            if (activeEvents.length === 0) { 
+                box.classList.add('stat-next-none'); 
+                titleEl.textContent = 'No Active Fairs'; 
+                subEl.textContent = 'Nothing ran yesterday'; 
+                return; 
+            }
+
             let missingEvents = [];
-            activeEvents.forEach(ev => { const hasSalesToday = allSalesData.some(s => s.event_title === ev.title && s.sale_date === todayStr && s.amount > 0); if (!hasSalesToday) missingEvents.push(ev.title); });
-            if (missingEvents.length === 0) { box.classList.add('stat-health-ok'); titleEl.textContent = 'All Good!'; subEl.textContent = 'Sales up to date today'; }
-            else if (missingEvents.length === 1) { box.classList.add('stat-health-warning'); titleEl.textContent = '1 Missing Entry'; subEl.textContent = `No sales for: ${missingEvents[0]}`; }
-            else { box.classList.add('stat-health-warning'); titleEl.textContent = `${missingEvents.length} Missing Entries`; subEl.textContent = `Check: ${missingEvents.slice(0,2).join(', ')}...`; }
+            // Check if we have sales for yesterday
+            activeEvents.forEach(ev => { 
+                const hasSalesYesterday = allSalesData.some(s => s.event_title === ev.title && s.sale_date === targetDateStr && s.amount > 0); 
+                if (!hasSalesYesterday) missingEvents.push(ev.title); 
+            });
+
+            if (missingEvents.length === 0) { 
+                box.classList.add('stat-health-ok'); 
+                titleEl.textContent = 'All Good!'; 
+                subEl.textContent = 'Yesterday\'s sales are up to date'; 
+            } else if (missingEvents.length === 1) { 
+                box.classList.add('stat-health-warning'); 
+                titleEl.textContent = '1 Missing Entry'; 
+                subEl.textContent = `No sales for yesterday: ${missingEvents[0]}`; 
+            } else { 
+                box.classList.add('stat-health-warning'); 
+                titleEl.textContent = `${missingEvents.length} Missing Entries`; 
+                subEl.textContent = `Check yesterday's data: ${missingEvents.slice(0,2).join(', ')}...`; 
+            }
         }
 
         function updateNextEventStat() {
